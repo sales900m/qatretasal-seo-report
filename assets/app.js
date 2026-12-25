@@ -38,7 +38,7 @@ $("#resetBtn").addEventListener("click", () => {
   render();
 });
 document.addEventListener("keydown", e => {
-  if(e.key==="/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){
+  if(e.key==="/" && document.getElementById("clientReport").hidden && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){
     e.preventDefault(); $("#q").focus();
   }
   if(e.key==="Escape") closeDrawer();
@@ -269,3 +269,26 @@ $("#drawerBody").addEventListener("click", e => {
 render();
 document.querySelectorAll(".card img").forEach(x=>x.onerror=()=>x.remove());
 if(location.hash.length>1) openDrawer(location.hash.slice(1));
+
+/* ---------- view tabs + client report copy ---------- */
+document.querySelectorAll(".vtab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    const client = tab.dataset.view === "client";
+    document.querySelectorAll(".vtab").forEach(t => t.setAttribute("aria-pressed", t === tab));
+    document.getElementById("clientReport").hidden = !client;
+    [".toolbar", "#count", "#grid", "#findings", "#howto", "#empty"].forEach(sel => {
+      const el = document.querySelector(sel); if (el) el.style.display = client ? "none" : "";
+    });
+    if (!client) render();
+    history.replaceState(null, "", client ? "#client-report" : location.pathname + location.search);
+    window.scrollTo({top: 0, behavior: "smooth"});
+  });
+});
+const copyBtn = document.getElementById("copyClientReport");
+if (copyBtn) copyBtn.addEventListener("click", async (e) => {
+  const text = document.getElementById("clientReportText").textContent;
+  await copyText(text, e.currentTarget, "تم نسخ التقرير الشامل كاملًا");
+});
+if (location.hash === "#client-report") {
+  const t = document.querySelector('.vtab[data-view="client"]'); if (t) t.click();
+}
